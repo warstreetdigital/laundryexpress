@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laundry Express</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#e6f0fa; /* light blue base */
+  color:#0b2d5e; /* deep blue text */
+  padding-bottom:100px;
+}
+
+/* Hero Section */
+.hero {
+  position: relative;
+  height: 70vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:#fff;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.hero::before {
+  content:'';
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: rgba(11,45,94,0.4); /* dark overlay */
+  z-index:1;
+}
+
+.hero img.cover {
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  transition: transform 6s ease;
+  z-index:0;
+}
+
+.hero:hover img.cover,
+.hero.touch-active img.cover {
+  transform: scale(1.05);
+}
+
+.hero h1 {
+  position:relative;
+  font-family:'Montserrat',sans-serif;
+  font-size:3rem;
+  margin:0;
+  z-index:2;
+  text-shadow:2px 2px 6px rgba(0,0,0,0.4);
+}
+
+.hero p {
+  position:relative;
+  font-size:1.2rem;
+  margin:10px 0;
+  z-index:2;
+  text-shadow:1px 1px 4px rgba(0,0,0,0.3);
+}
+
+.deadline-note {
+  position:relative;
+  font-size:1rem;
+  color:#ffcb05; /* highlight */
+  margin-top:8px;
+  font-weight:600;
+  z-index:2;
+}
+
+/* Section Styles */
+.section { padding:20px; margin-bottom:40px; }
+.section-header { font-weight:700; margin-bottom:10px; font-size:1.5rem; color:#0b2d5e; text-align:center; }
+.section-note { font-size:0.95rem; color:#0b2d5e; margin-bottom:15px; font-weight:600; text-align:center; }
+
+/* Service Cards */
+.service-grid {
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  justify-content:center;
+}
+
+.service-card {
+  width:280px;
+  background:#ffffff;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.12);
+  padding:15px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.service-card img {
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:10px;
+}
+
+.service-card h3 {
+  margin:10px 0 5px 0;
+  font-size:1.1rem;
+  font-weight:700;
+}
+
+.service-card .includes {
+  font-size:0.85rem;
+  color:#0b2d5e;
+  margin-bottom:5px;
+}
+
+.service-card .price {
+  font-size:1rem;
+  font-weight:700;
+  color:#ffcb05;
+  margin-bottom:5px;
+}
+
+.service-card .delivery {
+  font-size:0.85rem;
+  color:#0b2d5e;
+  margin-bottom:10px;
+}
+
+.service-card button {
+  background:#0b2d5e;
+  color:#fff;
+  border:none;
+  padding:10px 20px;
+  border-radius:10px;
+  font-weight:700;
+  cursor:pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+.service-card button:hover {
+  transform:scale(1.05);
+  background:#064080;
+}
+
+/* Slideshow controls */
+.slide-container { position:relative; }
+.slide-container img { width:100%; height:180px; border-radius:10px; display:none; }
+.slide-container img.active { display:block; }
+.slide-btn { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.3); color:#fff; border:none; padding:5px 10px; cursor:pointer; border-radius:50%; }
+.slide-btn.left { left:10px; }
+.slide-btn.right { right:10px; }
+
+/* Responsive */
+@media(min-width:600px){
+  .service-card { width:300px; }
+  .hero h1 { font-size:4rem; }
+  .hero p { font-size:1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <img class="cover" src="laundry-cover.jpg" alt="Laundry Express">
+  <h1>Laundry Express</h1>
+  <p>Pickup & Delivery | 48hr Turnaround</p>
+  <div class="deadline-note">⚠️ Off-campus pickup & delivery: $3 (prices may vary by distance)</div>
+</div>
+
+<!-- Services -->
+<div class="section" id="services-section">
+  <div class="section-header">Our Services</div>
+  <div class="section-note">Click any package to order via WhatsApp</div>
+  <div class="service-grid" id="service-grid"></div>
+</div>
+
+<script>
+const whatsappNumber = "263775485790";
+
+// Service Data
+const services = [
+  {
+    name:"Student Laundry Pack",
+    includes:"15 laundry items, 48hr turnaround",
+    price:6,
+    delivery:"On-campus $1.50 | Off-campus $3",
+    images:["student-laundry-1.jpg","student-laundry-2.jpg","student-laundry-3.jpg"]
+  },
+  {
+    name:"Blanket Wash",
+    includes:"1 blanket, 48hr turnaround",
+    price:5,
+    delivery:"On-campus $1.50 | Off-campus $3",
+    images:["blanket-wash-1.jpg","blanket-wash-2.jpg"]
+  },
+  {
+    name:"Dry Cleaning",
+    includes:"1 item, premium service",
+    price:6,
+    delivery:"On-campus $1.50 | Off-campus $3",
+    images:["dry-cleaning-1.jpg","dry-cleaning-2.jpg"]
+  },
+  {
+    name:"Ironing Pack",
+    includes:"5 items, quick turnaround",
+    price:3,
+    delivery:"On-campus $1.50 | Off-campus $3",
+    images:["ironing-pack-1.jpg","ironing-pack-2.jpg"]
+  },
+  {
+    name:"Student Laundry + Ironing Combo",
+    includes:"15 laundry items + 15 ironing items, discounted",
+    price:10,
+    delivery:"On-campus $1.50 | Off-campus $3",
+    images:["combo-pack-1.jpg","combo-pack-2.jpg","combo-pack-3.jpg"]
+  }
+];
+
+// Populate service cards
+const grid = document.getElementById('service-grid');
+
+services.forEach((service, index)=>{
+  const card = document.createElement('div');
+  card.className="service-card";
+
+  // Slideshow
+  let slidesHTML = `<div class="slide-container">`;
+  service.images.forEach((img, i)=>{
+    slidesHTML += `<img src="${img}" class="${i===0?'active':''}">`;
+  });
+  slidesHTML += `<button class="slide-btn left">&#10094;</button><button class="slide-btn right">&#10095;</button></div>`;
+
+  card.innerHTML = `
+    ${slidesHTML}
+    <h3>${service.name}</h3>
+    <div class="includes">${service.includes}</div>
+    <div class="price">$${service.price}</div>
+    <div class="delivery">${service.delivery}</div>
+    <button>Order on WhatsApp</button>
+  `;
+
+  grid.appendChild(card);
+
+  // Slide functionality
+  const slideContainer = card.querySelector(".slide-container");
+  const imgs = slideContainer.querySelectorAll("img");
+  let current = 0;
+  const leftBtn = slideContainer.querySelector(".slide-btn.left");
+  const rightBtn = slideContainer.querySelector(".slide-btn.right");
+
+  leftBtn.addEventListener("click",()=>{
+    imgs[current].classList.remove("active");
+    current = (current-1+imgs.length)%imgs.length;
+    imgs[current].classList.add("active");
+  });
+  rightBtn.addEventListener("click",()=>{
+    imgs[current].classList.remove("active");
+    current = (current+1)%imgs.length;
+    imgs[current].classList.add("active");
+  });
+
+  // WhatsApp button
+  const btn = card.querySelector("button");
+  btn.addEventListener("click",()=>{
+    const message = `Hi Laundry Express! I want to order:\n\nPackage: ${service.name}\nPrice: $${service.price}\nDelivery Fee: ${service.delivery}\nPickup/Delivery Location: `;
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+  });
+});
+</script>
+
+</body>
+</html>
